@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src * data:; media-src *; style-src 'self' 'unsafe-inline'; script-src 'self'" />
+  <title>DyParse 桌面版</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="logo">DY</div>
+        <div class="brand-text">
+          <div class="brand-name">DyParse</div>
+          <div class="brand-sub">抖音解析 · 桌面版</div>
+        </div>
+      </div>
+
+      <nav class="nav">
+        <button class="nav-item active" data-page="single"><span class="ni-icon">◈</span>单条解析</button>
+        <button class="nav-item" data-page="batch"><span class="ni-icon">≡</span>批量解析</button>
+        <button class="nav-item" data-page="author"><span class="ni-icon">◎</span>作者主页</button>
+        <button class="nav-item" data-page="history"><span class="ni-icon">◷</span>解析历史</button>
+      </nav>
+
+      <div class="sidebar-foot">
+        <div class="session" id="sessionBadge">
+          <span class="dot" id="sessionDot"></span>
+          <span id="sessionText">会话未就绪</span>
+        </div>
+        <div class="foot-actions">
+          <button class="ghost-btn" id="btnOpenFolder">下载目录</button>
+          <button class="ghost-btn" id="btnSettings">设置</button>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <!-- 单条解析 -->
+      <section class="page active" id="page-single">
+        <header class="page-head">
+          <h1>单条解析</h1>
+          <p>粘贴抖音分享口令、作品链接或作品 ID，解析视频 / 图集 / 实况照片</p>
+        </header>
+
+        <div class="input-card">
+          <textarea id="singleInput" rows="3" placeholder="例：7.62 复制打开抖音，看看【作者的作品】… https://v.douyin.com/xxxxxx/"></textarea>
+          <div class="input-actions">
+            <button class="ghost-btn" id="btnPaste">读取剪贴板</button>
+            <button class="primary-btn" id="btnParse">开始解析</button>
+          </div>
+        </div>
+
+        <div id="singleResult" class="result-area"></div>
+      </section>
+
+      <!-- 批量解析 -->
+      <section class="page" id="page-batch">
+        <header class="page-head">
+          <h1>批量解析</h1>
+          <p>每行一条链接或口令，逐条解析并汇总结果</p>
+        </header>
+
+        <div class="input-card">
+          <textarea id="batchInput" rows="6" placeholder="每行一条链接 / 分享口令"></textarea>
+          <div class="input-actions">
+            <span class="hint" id="batchCount">0 条</span>
+            <button class="primary-btn" id="btnBatchParse">批量解析</button>
+          </div>
+        </div>
+
+        <div class="progress-bar" id="batchProgress" hidden><div class="progress-fill" id="batchProgressFill"></div></div>
+        <div id="batchResults" class="batch-list"></div>
+      </section>
+
+      <!-- 作者主页 -->
+      <section class="page" id="page-author">
+        <header class="page-head">
+          <h1>作者主页</h1>
+          <p>输入作者主页链接，抓取其作品列表后批量下载</p>
+        </header>
+
+        <div class="input-card">
+          <div class="input-row">
+            <input id="authorInput" placeholder="https://www.douyin.com/user/MS4wLjABAAAA…" />
+            <select id="authorPages" class="select">
+              <option value="1">1 页</option>
+              <option value="3" selected>3 页</option>
+              <option value="5">5 页</option>
+              <option value="10">10 页</option>
+              <option value="20">20 页</option>
+            </select>
+            <button class="primary-btn" id="btnAuthorLoad">加载作品</button>
+          </div>
+        </div>
+
+        <div id="authorHead"></div>
+        <div class="grid-actions" id="authorActions" hidden>
+          <label class="check"><input type="checkbox" id="authorSelectAll" /> 全选</label>
+          <span class="hint" id="authorSelected">已选 0</span>
+          <button class="primary-btn small" id="btnAuthorDownload">下载选中</button>
+        </div>
+        <div id="authorGrid" class="media-grid"></div>
+      </section>
+
+      <!-- 历史 -->
+      <section class="page" id="page-history">
+        <header class="page-head">
+          <h1>解析历史</h1>
+          <p>最近解析过的作品，可直接重新下载</p>
+          <button class="ghost-btn" id="btnClearHistory">清空历史</button>
+        </header>
+        <div id="historyList" class="history-list"></div>
+      </section>
+    </main>
+  </div>
+
+  <div class="toast-wrap" id="toastWrap"></div>
+
+  <!-- 设置 -->
+  <div class="modal-mask" id="settingsModal" hidden>
+    <div class="modal">
+      <h2>设置</h2>
+
+      <div class="field">
+        <label>下载目录</label>
+        <div class="row">
+          <input id="cfgDir" readonly />
+          <button class="ghost-btn" id="btnPickDir">选择</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>默认画质</label>
+        <select id="cfgQuality" class="select">
+          <option value="highest">最高画质</option>
+          <option value="original">原画质</option>
+          <option value="default">默认 1080p</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>文件命名</label>
+        <select id="cfgNaming" class="select">
+          <option value="title">作者-标题-ID</option>
+          <option value="id">仅作品 ID</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label class="check"><input type="checkbox" id="cfgAutoOpen" /> 下载完成后打开文件夹</label>
+      </div>
+
+      <div class="field">
+        <label>抖音账号</label>
+        <div class="row">
+          <span class="hint" id="cfgLogin">未登录（匿名模式）</span>
+          <button class="ghost-btn" id="btnLogin">登录抖音</button>
+        </div>
+        <span class="hint">未登录时作者主页只能取到第一页作品，登录后可翻页抓取全部作品</span>
+      </div>
+
+      <div class="field">
+        <label>抖音会话</label>
+        <div class="row">
+          <span class="hint" id="cfgSession">—</span>
+          <button class="ghost-btn" id="btnRewarm">重建会话</button>
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button class="primary-btn" id="btnCloseSettings">完成</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,15 @@
+{
+  "name": "dyparse-desktop",
+  "version": "1.0.0",
+  "description": "抖音作品解析与下载桌面版（复刻 kd64i/dyparse）",
+  "main": "main.js",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "e2e": "electron scripts/e2e.js",
+    "build": "powershell -ExecutionPolicy Bypass -File scripts/build-release.ps1"
+  },
+  "devDependencies": {
+    "electron": "^33.4.11"
+  }
+}
