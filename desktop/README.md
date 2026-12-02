@@ -2,6 +2,8 @@
 
 抖音作品解析与下载工具，Windows 桌面版。功能对标 [kd64i/dyparse](https://github.com/kd64i/dyparse)（Android 客户端 + PHP 服务端），但**不需要自建服务器**——解析能力直接内置在桌面应用里。
 
+> **下载现成版本**：[Releases → DyParse-win32-x64.zip](https://github.com/luo173176/dyparse/releases/tag/desktop-v1.0.0)（Windows 便携版，解压后双击 `DyParse.exe`）
+
 ## 功能
 
 | 功能 | 说明 |
